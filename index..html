@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>নিজের হিসাব</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f3;color:#172b25;padding:18px}
+header{text-align:center;padding:18px}
+header h2{color:#16845c;margin:5px}
+.balance{background:#16845c;color:white;padding:25px;border-radius:18px;text-align:center}
+.balance h1{font-size:32px;margin:12px}
+.stats{display:flex;gap:12px;margin:18px 0}
+.stat{background:white;padding:16px;border-radius:14px;flex:1;text-align:center}
+.stat b{display:block;margin-top:8px}
+.card{background:white;padding:18px;border-radius:16px;margin:15px 0}
+input,select,button{width:100%;padding:13px;margin:7px 0;border:1px solid #ddd;border-radius:10px;font-size:16px}
+button{background:#16845c;color:white;border:0;font-weight:bold}
+.item{padding:12px;border-bottom:1px solid #eee}
+</style>
+</head>
+<body>
+<header>
+<h2>নিজের হিসাব</h2>
+<p>আপনার আয়-ব্যয়ের সহজ হিসাব</p>
+</header>
+<div class="balance">
+বর্তমান ব্যালেন্স
+<h1 id="balance">৳০</h1>
+</div>
+<div class="stats">
+<div class="stat">মোট আয়<b id="income">৳০</b></div>
+<div class="stat">মোট খরচ<b id="expense">৳০</b></div>
+</div>
+<div class="card">
+<h3>নতুন হিসাব যোগ করুন</h3>
+<input id="amount" type="number" placeholder="টাকার পরিমাণ">
+<select id="type">
+<option value="income">আয়</option>
+<option value="expense">খরচ</option>
+</select>
+<input id="note" placeholder="কিসের হিসাব?">
+<button onclick="addEntry()">হিসাব যোগ করুন</button>
+</div>
+<div class="card">
+<h3>হিসাবের তালিকা</h3>
+<div id="history">এখনো কোনো হিসাব নেই</div>
+</div>
+<script>
+let entries=JSON.parse(localStorage.getItem("hisab")||"[]");
+function money(n){return "৳"+n.toLocaleString("bn-BD")}
+function render(){
+let inc=0,exp=0;
+entries.forEach(e=>{if(e.type==="income")inc+=e.amount;else exp+=e.amount});
+document.getElementById("income").textContent=money(inc);
+document.getElementById("expense").textContent=money(exp);
+document.getElementById("balance").textContent=money(inc-exp);
+document.getElementById("history").innerHTML=entries.length?entries.map(e=>
+`<div class="item">${e.note||"হিসাব"} — ${money(e.amount)} (${e.type==="income"?"আয়":"খরচ"})</div>`
+).join(""):"এখনো কোনো হিসাব নেই";
+}
+function addEntry(){
+let amount=Number(document.getElementById("amount").value);
+if(!Number.isFinite(amount)||amount<=0){alert("সঠিক টাকার পরিমাণ লিখুন");return}
+entries.unshift({amount,type:document.getElementById("type").value,note:document.getElementById("note").value});
+localStorage.setItem("hisab",JSON.stringify(entries));
+document.getElementById("amount").value="";
+document.getElementById("note").value="";
+render();
+}
+render();
+</script>
+</body>
+</html>
