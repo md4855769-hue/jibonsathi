@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>জীবনসাথী | JibonSathi</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f9;color:#172033;font-family:Arial,sans-serif}
+header{background:#075e54;color:white;padding:22px;border-radius:0 0 22px 22px}
+header h1{margin:0}
+main{padding:16px;max-width:650px;margin:auto}
+.card{background:white;padding:17px;border-radius:16px;margin:13px 0;box-shadow:0 3px 12px #0000000b}
+input,button,textarea{font:inherit;padding:12px;border-radius:10px;border:1px solid #ddd}
+input,textarea{width:100%;margin:6px 0}
+button{background:#087f70;color:white;border:0;cursor:pointer}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menu button{padding:17px}
+.item{padding:10px;border-bottom:1px solid #eee;display:flex;justify-content:space-between}
+.small{font-size:13px;color:#64748b}
+</style>
+</head>
+<body>
+<header>
+<h1>❤️ জীবনসাথী</h1>
+<p>তোমার প্রতিদিনের ডিজিটাল সহকারী</p>
+<button onclick="langChange()">বাংলা / English</button>
+</header>
+<main>
+<div class="card">
+<h2 id="welcome">স্বাগতম!</h2>
+<p id="date"></p>
+</div>
+
+<div class="menu">
+<button onclick="show('tasks')">✅ কাজের তালিকা</button>
+<button onclick="show('money')">💰 আয়-ব্যয়</button>
+<button onclick="show('notes')">📝 নোট</button>
+<button onclick="show('study')">📚 পড়াশোনা</button>
+<button onclick="show('travel')">📍 ভ্রমণ</button>
+<button onclick="show('emergency')">🆘 জরুরি নম্বর</button>
+</div>
+
+<div class="card" id="area">
+<h2>আজকের কাজ</h2>
+<p>নিজের দিনটিকে সুন্দরভাবে সাজাও।</p>
+</div>
+</main>
+
+<script>
+let english=false;
+const data={tasks:[],notes:[],money:[],study:[],travel:[],emergency:[]};
+function save(){localStorage.setItem('jibonData',JSON.stringify(data))}
+const old=JSON.parse(localStorage.getItem('jibonData')||'{}');
+Object.keys(data).forEach(k=>{if(Array.isArray(old[k]))data[k]=old[k]});
+function langChange(){
+english=!english;
+document.getElementById('welcome').innerText=english?'Welcome!':'স্বাগতম!';
+}
+document.getElementById('date').innerText=new Date().toLocaleDateString('bn-BD',{dateStyle:'full'});
+function show(type){
+let names={tasks:'কাজের তালিকা',money:'আয়-ব্যয়',notes:'ব্যক্তিগত নোট',study:'পড়াশোনা',travel:'ভ্রমণ স্মৃতি',emergency:'জরুরি নম্বর'};
+let title=english?{tasks:'Tasks',money:'Income & Expense',notes:'Notes',study:'Study',travel:'Travel',emergency:'Emergency'}[type]:names[type];
+let area=document.getElementById('area');
+area.innerHTML='<h2>'+title+'</h2><input id="entry" placeholder="'+(english?'Write here...':'এখানে লিখুন...')+'"><button onclick="add(\''+type+'\')">'+(english?'Add':'যোগ করো')+'</button><div id="list"></div>';
+render(type);
+}
+function add(type){
+let el=document.getElementById('entry');
+if(!el.value.trim())return;
+data[type].push(el.value.trim());
+save();el.value='';render(type);
+}
+function render(type){
+let list=document.getElementById('list');
+if(!list)return;
+list.innerHTML='';
+data[type].forEach((v,i)=>{
+let div=document.createElement('div');div.className='item';
+let span=document.createElement('span');span.textContent=v;
+let btn=document.createElement('button');btn.textContent='✕';
+btn.onclick=()=>{data[type].splice(i,1);save();render(type)};
+div.append(span,btn);list.append(div);
+});
+}
+</script>
+</body>
+</html>
